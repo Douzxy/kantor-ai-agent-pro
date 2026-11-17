@@ -4,6 +4,19 @@ Simulasi kantor isometrik 3D interaktif berbasis **Three.js + Express + OpenClaw
 
 ---
 
+## Preview
+
+**Tampilan Gedung 3 Lantai (Mushola Al-Qalam, Sky Rooftop, Ruang Meeting & Data/AI Lab)**
+![Douzxy IT Tower Overview](docs/screenshots/overview-tower.jpg)
+
+**Mode Jalan (Boss Avatar) di Lantai 2 — Core Engineering Floor**
+![Mode Jalan Boss Avatar di Lt. 2](docs/screenshots/boss-mode-floor2.jpg)
+
+**Interaksi Langsung & Chat Agent di Ruang Kerja (`E` untuk menyapa)**
+![Interaksi & Chat Agent](docs/screenshots/boss-chat-interaction.jpg)
+
+---
+
 ## Fitur Utama
 
 ### 1. Gedung 3D 3 Lantai & 15 Agent IT (8 Divisi)
