@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#dfe7f1" />
+  <title>Douzxy IT · PM & Head of IT Command Center</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f7cff'/%3E%3Crect x='7' y='9' width='18' height='12' rx='2' fill='white'/%3E%3Crect x='11' y='23' width='10' height='3' rx='1' fill='white'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <style>
+    html, body { position: fixed; inset: 0; margin: 0; width: 100%; height: 100%; overflow: hidden; background: #dfe7f1; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+    body:not(.ready) > :not(#loading) { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+    #loading { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #dfe7f1; color: #5b667a; font-size: 13.5px; font-weight: 500; transition: opacity .5s ease, visibility .5s ease; }
+    #loading.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    #loading .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(29, 36, 51, .12); border-top-color: #3b6cff; animation: init-spin .8s linear infinite; }
+    @keyframes init-spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="scene" aria-label="Kantor AI 3D"></canvas></div>
+  <div id="tags" aria-hidden="true"></div>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <div><strong>Douzxy IT</strong><small>PM &amp; Head of IT Command Center</small></div>
+    </div>
+    <button id="btn-workspace" type="button" class="ws-btn" title="OpenClaw 2.0 Workspace &amp; AI Resource Hub">
+      <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
+      <span id="ws-label">Project: Lokal</span>
+    </button>
+    <button id="btn-git-status" type="button" class="git-btn" title="Lihat Git Status, Diff Perubahan AI, Undo &amp; Memori Proyek">
+      <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
+      <span>Git</span>
+      <span id="git-dirty-badge" class="git-dirty-badge" hidden>0</span>
+    </button>
+    <nav id="chips" aria-label="Divisi"></nav>
+  </header>
+
+  <aside id="left-rail" aria-label="Navigasi Lantai &amp; Karyawan">
+    <nav id="floors" aria-label="Pilih Lantai"></nav>
+    <section id="staff-finder" class="collapsed" aria-label="Lokasi Karyawan">
+      <button id="staff-toggle" type="button" class="staff-head" aria-expanded="false">
+        <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Karyawan <small id="staff-count">(15)</small></span>
+        <i class="fa-solid fa-chevron-down staff-chev" aria-hidden="true"></i>
+      </button>
+      <div id="staff-body" class="staff-body">
+        <div class="staff-search-wrap">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input id="staff-search" type="search" placeholder="Cari nama / posisi…" autocomplete="off" />
+        </div>
+        <div id="staff-list" class="staff-list" role="list"></div>
+      </div>
+    </section>
+  </aside>
+
+  <aside id="ops-board" class="collapsed" aria-label="To-Do &amp; Monitor Tugas">
+    <div class="ops-head">
+      <button id="ops-toggle" type="button" class="ops-title-btn" aria-expanded="false">
+        <span><i class="fa-solid fa-list-check" aria-hidden="true"></i> To-Do &amp; Monitor Tugas</span>
+        <i class="fa-solid fa-chevron-down ops-chev" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div id="ops-body" class="ops-body">
+      <div class="ops-stats">
+        <div class="ops-stat todo"><strong id="ops-cnt-todo">0</strong><small>To-Do</small></div>
+        <div class="ops-stat working"><strong id="ops-cnt-working">0</strong><small>Proses</small></div>
+        <div class="ops-stat done"><strong id="ops-cnt-done">0</strong><small>Selesai</small></div>
+      </div>
+      <div class="ops-tabs" role="tablist">
+        <button type="button" class="ops-tab" data-tab="all" aria-selected="true">Semua</button>
+        <button type="button" class="ops-tab" data-tab="todo" aria-selected="false">To-Do</button>
+        <button type="button" class="ops-tab" data-tab="working" aria-selected="false">Proses</button>
+        <button type="button" class="ops-tab" data-tab="done" aria-selected="false">Selesai</button>
+      </div>
+      <form id="ops-todo-form" class="ops-todo-form" autocomplete="off">
+        <input id="ops-todo-input" type="text" placeholder="Tambah to-do / tugas baru…" maxlength="240" />
+        <div class="ops-todo-row">
+          <select id="ops-todo-agent" aria-label="Pilih penerima tugas"></select>
+          <button id="ops-todo-add" type="submit" class="ops-btn-add" title="Simpan ke daftar To-Do"><i class="fa-solid fa-plus" aria-hidden="true"></i> To-Do</button>
+          <button id="ops-todo-run" type="button" class="ops-btn-run" title="Langsung perintahkan sekarang"><i class="fa-solid fa-play" aria-hidden="true"></i> Kerjakan</button>
+        </div>
+      </form>
+      <button id="ops-autopilot-btn" type="button" class="ops-autopilot-btn" hidden>
+        <i class="fa-solid fa-robot" aria-hidden="true"></i>
+        <span>Auto-Run Semua To-Do (0)</span>
+      </button>
+      <div id="ops-list" class="ops-list" role="list"></div>
+      <button id="ops-quick-delegate" type="button" class="ops-delegate-btn">
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i> Beri Perintah ke Komando PM
+      </button>
+    </div>
+  </aside>
+
+  <div id="banner" hidden></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <div id="boss-hud" class="boss-hud" hidden>
+    <div class="boss-hint"><i class="fa-solid fa-keyboard" aria-hidden="true"></i> <b>WASD</b> / klik lantai · <b>F</b> sholat/duduk/ngopi · <b>E</b> chat · <b>Q</b> tutup chat · Lift pindah lantai</div>
+    <div class="boss-actions">
+      <button id="boss-near" type="button" class="boss-near" hidden></button>
+      <button id="boss-act" type="button" class="boss-act" hidden></button>
+    </div>
+    <div id="boss-lift" class="boss-lift" hidden>
+      <span><i class="fa-solid fa-elevator" aria-hidden="true"></i> Lift (tekan 1/2/3):</span>
+      <button type="button" data-lift="1">1 · Lt. 1</button>
+      <button type="button" data-lift="2">2 · Lt. 2</button>
+      <button type="button" data-lift="3">3 · Lt. 3</button>
+    </div>
+  </div>
+
+  <div id="bottom-bar" role="toolbar" aria-label="Kontrol Kamera & Musik">
+    <div class="ctrl-group">
+      <button id="btn-boss-mode" type="button" class="ctrl-btn" title="Mode Jalan: kendalikan karakter Bos (WASD / panah / klik lantai)" aria-pressed="false"><i class="fa-solid fa-person-walking" aria-hidden="true"></i> Jalan</button>
+      <button id="btn-zoom-out" type="button" class="ctrl-btn" title="Zoom Out (−)" aria-label="Zoom Out"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+      <button id="btn-zoom-in" type="button" class="ctrl-btn" title="Zoom In (+)" aria-label="Zoom In"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+      <button id="btn-rotate-l" type="button" class="ctrl-btn" title="Putar Kiri 90°" aria-label="Putar Kiri"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+      <button id="btn-rotate-r" type="button" class="ctrl-btn" title="Putar Kanan 90° (Rotate)" aria-label="Putar Kanan"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Rotate</button>
+      <button id="btn-spin-360" type="button" class="ctrl-btn" title="Putar Otomatis 360°" aria-pressed="false"><i class="fa-solid fa-arrows-spin" aria-hidden="true"></i> 360°</button>
+      <button id="btn-toggle-tags" type="button" class="ctrl-btn" title="Tampilkan / Sembunyikan Semua Nama" aria-pressed="false"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> Nama</button>
+      <button id="btn-quick-time" type="button" class="ctrl-btn" title="Ganti Suasana Waktu (Siang / Sunset / Lembur)" aria-label="Ganti waktu"><i class="fa-solid fa-sun" aria-hidden="true"></i></button>
+      <button id="btn-office-mode" type="button" class="ctrl-btn" title="Kontrol Jam Kerja, Mode & Rapat All-Hands" aria-pressed="false"><i class="fa-solid fa-clock" aria-hidden="true"></i> <span id="clock-badge">09:00 · Kerja</span></button>
+      <button id="btn-controls" type="button" class="ctrl-btn" title="Panduan Kontrol Keyboard (? / H)" aria-label="Controls"><i class="fa-solid fa-circle-question" aria-hidden="true"></i></button>
+    </div>
+    <span class="bar-sep" aria-hidden="true"></span>
+    <div class="ctrl-group music-group">
+      <button id="music-play" type="button" class="ctrl-btn" title="Putar / Jeda Musik" aria-label="Putar musik"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+      <button id="music-next" type="button" class="ctrl-btn" title="Lagu Berikutnya" aria-label="Lagu berikutnya"><i class="fa-solid fa-forward-step" aria-hidden="true"></i></button>
+      <span id="music-title" class="music-title">Lo-Fi Chill Beats</span>
+      <button id="music-mute" type="button" class="ctrl-btn" title="Mute / Unmute Musik" aria-label="Mute musik"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
+      <input id="music-vol" type="range" min="0" max="1" step="0.02" value="0.5" title="Volume Musik" aria-label="Volume Musik" />
+      <span id="music-vol-pct" class="music-vol-pct">50%</span>
+      <button id="btn-playlist" type="button" class="ctrl-btn" title="Playlist MP3 & Spotify" aria-pressed="false"><i class="fa-solid fa-music" aria-hidden="true"></i> Playlist</button>
+    </div>
+  </div>
+
+  <div id="mode-drawer" class="music-drawer mode-drawer" hidden>
+    <div class="drawer-head">
+      <strong><i class="fa-solid fa-sliders" aria-hidden="true"></i> Kontrol Jadwal &amp; Suasana Kantor</strong>
+      <button id="mode-close" type="button" class="icon-btn" aria-label="Tutup kontrol mode"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="drawer-section">
+      <span class="drawer-label">Mode Aktivitas Karyawan</span>
+      <div id="mode-list" class="mode-grid three">
+        <button type="button" class="mode-choice" data-mode="normal" aria-pressed="true"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span>Jam Kerja (Auto)</span></button>
+        <button type="button" class="mode-choice" data-mode="break" aria-pressed="false"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i><span>Istirahat &amp; Dzuhur</span></button>
+        <button type="button" class="mode-choice" data-mode="prayer" aria-pressed="false"><i class="fa-solid fa-mosque" aria-hidden="true"></i><span>Waktu Sholat</span></button>
+        <button type="button" class="mode-choice" data-mode="meeting" aria-pressed="false"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Rapat All-Hands</span></button>
+        <button type="button" class="mode-choice" data-mode="focus" aria-pressed="false"><i class="fa-solid fa-laptop-code" aria-hidden="true"></i><span>Fokus di Meja</span></button>
+        <button type="button" class="mode-choice" data-mode="afterhours" aria-pressed="false"><i class="fa-solid fa-house-chimney" aria-hidden="true"></i><span>Jam Pulang</span></button>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-row">
+        <span class="drawer-label">Suasana Waktu Kantor</span>
+        <button id="btn-auto-schedule" type="button" class="mini-btn" aria-pressed="true"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Jadwal Otomatis (Ikuti Jam Sekarang): ON</button>
+      </div>
+      <div class="schedule-info">
+        Jadwal Kantor: <b>07:15–12:00</b> Kerja (boleh ke Pantry/jajan) · <b>12:00–13:00</b> Istirahat Makan &amp; Sholat Dzuhur · <b>14:45</b> Sholat Ashar · <b>15:45</b> Pulang
+      </div>
+      <div id="time-list" class="mode-grid three">
+        <button type="button" class="mode-choice" data-time="day" aria-pressed="true"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>Siang</span></button>
+        <button type="button" class="mode-choice" data-time="sunset" aria-pressed="false"><i class="fa-solid fa-cloud-sun" aria-hidden="true"></i><span>Sunset</span></button>
+        <button type="button" class="mode-choice" data-time="night" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Lembur</span></button>
+      </div>
+    </div>
+    <div class="drawer-section">
+      <label class="drawer-label" for="townhall-input">Rapat Interaktif / Broadcast All-Hands</label>
+      <div class="spotify-row">
+        <input id="townhall-input" type="text" placeholder="Tulis agenda rapat / instruksi ke seluruh tim…" maxlength="140" />
+        <button id="btn-townhall-start" type="button" class="mini-btn accent">Broadcast &amp; Kumpul</button>
+      </div>
+      <div class="townhall-chips">
+        <button type="button" class="townhall-chip" data-agenda="Sprint Planning">Sprint Planning</button>
+        <button type="button" class="townhall-chip" data-agenda="Siapkan Rilis Produksi">Siapkan Rilis Produksi</button>
+        <button type="button" class="townhall-chip" data-agenda="Evaluasi Bug & Performa">Evaluasi Bug &amp; Performa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="music-drawer" class="music-drawer" hidden>
+    <div class="drawer-head">
+      <strong><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Musik Kantor &amp; Playlist</strong>
+      <button id="music-close" type="button" class="icon-btn" aria-label="Tutup playlist"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="drawer-section">
+      <div class="drawer-row">
+        <span class="drawer-label">Daftar Putar (BGM &amp; MP3 Lokal)</span>
+        <button id="btn-add-mp3" type="button" class="mini-btn"><i class="fa-solid fa-plus" aria-hidden="true"></i> File MP3</button>
+        <input id="music-files" type="file" accept="audio/*" multiple hidden />
+      </div>
+      <div id="music-list" class="music-list"></div>
+    </div>
+    <div class="drawer-section">
+      <label class="drawer-label" for="spotify-url">Spotify Playlist / Track</label>
+      <div class="spotify-row">
+        <input id="spotify-url" type="url" placeholder="Tempel link https://open.spotify.com/playlist/..." />
+        <button id="btn-spotify-load" type="button" class="mini-btn accent">Pasang</button>
+        <button id="btn-spotify-clear" type="button" class="mini-btn" hidden>Hapus</button>
+      </div>
+      <div class="spotify-actions">
+        <a id="btn-spotify-login" class="mini-btn" href="https://accounts.spotify.com/en/login?continue=https%3A%2F%2Fopen.spotify.com%2F" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-spotify" aria-hidden="true"></i> Login Spotify Web</a>
+        <button id="btn-spotify-reload" type="button" class="mini-btn" hidden><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Muat Ulang Widget</button>
+      </div>
+      <p class="spotify-help">Spotify membatasi embed menjadi <b>Preview 30 detik</b> jika browser belum login ke akun Spotify, atau pakai tombol <b>+ File MP3</b> di atas untuk putar lagu full tersimpan permanen.</p>
+      <div id="spotify-embed" class="spotify-embed"></div>
+    </div>
+  </div>
+
+  <aside id="panel" aria-label="Chat" aria-hidden="true">
+    <div class="panel-head">
+      <div id="avatar" class="avatar"></div>
+      <div class="who">
+        <strong id="who-name"></strong>
+        <span id="who-role"></span>
+      </div>
+      <button id="btn-reset" class="icon-btn" title="Mulai chat baru" aria-label="Mulai chat baru">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      </button>
+      <button id="btn-close" class="icon-btn" title="Tutup" aria-label="Tutup chat">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="mates" class="mates"></div>
+    <div id="messages" class="messages" role="log" aria-live="polite"></div>
+    <div id="quick" class="quick"></div>
+    <form id="composer" class="composer" autocomplete="off">
+      <textarea id="input" rows="1" placeholder="Tulis pesan…" maxlength="4000" enterkeyhint="send"></textarea>
+      <button id="btn-stop" type="button" class="btn-stop" title="Hentikan tugas berjalan" aria-label="Hentikan tugas" hidden>
+        <i class="fa-solid fa-stop" aria-hidden="true"></i>
+      </button>
+      <button id="btn-send" type="submit" aria-label="Kirim">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+    <div class="panel-foot">AI bisa keliru. Semua kode &amp; rancangan berupa draft, review sebelum masuk produksi.</div>
+  </aside>
+
+  <div id="workspace-modal" class="gate" hidden>
+    <div class="ws-card oc-card" role="dialog" aria-modal="true" aria-labelledby="ws-modal-title">
+      <div class="ws-head">
+        <div>
+          <h2 id="ws-modal-title"><i class="fa-solid fa-terminal" aria-hidden="true"></i> OpenClaw 2.0 · Workspace &amp; AI Resource Hub</h2>
+          <p class="ws-sub">Pilih folder project lokal serta hubungkan OpenClaw 2.0 ke 9router / Ollama / Local LLM secara otomatis.</p>
+        </div>
+        <button id="btn-ws-close" type="button" class="icon-btn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="ws-active">
+        <small>Workspace aktif sekarang:</small>
+        <code id="ws-current-path">-</code>
+      </div>
+      <form id="ws-manual-form" class="ws-manual">
+        <input id="ws-path-input" type="text" placeholder="/home/user/project-saya" autocomplete="off" />
+        <button type="submit" class="ws-primary">Gunakan Path</button>
+      </form>
+      <div class="ws-nav">
+        <button id="btn-ws-up" type="button" class="mini-btn"><i class="fa-solid fa-arrow-turn-up" aria-hidden="true"></i> Naik</button>
+        <span id="ws-browse-path" class="ws-browse-path">/</span>
+        <button id="btn-ws-use-browsed" type="button" class="mini-btn accent">Pilih Folder Ini</button>
+      </div>
+      <div id="ws-dir-list" class="ws-dir-list"></div>
+      <div class="oc-box">
+        <div class="oc-box-head">
+          <strong><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i> OpenClaw 2.0 Auto-Detected AI Resources</strong>
+          <button id="oc-scan-btn" type="button" class="mini-btn"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Pindai Ulang</button>
+        </div>
+        <div id="oc-providers" class="oc-providers"></div>
+        <form id="oc-config-form" class="oc-form" autocomplete="off">
+          <div class="oc-grid">
+            <label>Endpoint Lokal (9router / Ollama)
+              <input id="oc-local-url" type="url" placeholder="http://127.0.0.1:20128/v1" />
+            </label>
+            <label>Model Leader (PM / Lead)
+              <input id="oc-model-leader" type="text" list="oc-models-datalist" placeholder="local:ag/claude-sonnet-5-5" />
+            </label>
+            <label>Model Tim (Spesialis)
+              <input id="oc-model-team" type="text" list="oc-models-datalist" placeholder="local:ag/gemini-3.8-flash" />
+            </label>
+          </div>
+          <datalist id="oc-models-datalist"></datalist>
+          <div class="oc-actions">
+            <span id="oc-save-msg" class="oc-save-msg"></span>
+            <button type="submit" class="ws-primary">Terapkan ke OpenClaw 2.0</button>
+          </div>
+        </form>
+      </div>
+      <p id="ws-error" class="gate-error" hidden></p>
+    </div>
+  </div>
+
+  <div id="git-modal" class="gate" hidden>
+    <div class="ws-card git-card" role="dialog" aria-modal="true" aria-labelledby="git-modal-title">
+      <div class="ws-head">
+        <div>
+          <h2 id="git-modal-title"><i class="fa-solid fa-code-branch" aria-hidden="true"></i> Git Diff, Undo &amp; Memori Proyek</h2>
+          <p id="git-branch-sub" class="ws-sub">Periksa semua file yang diubah tim AI, lihat diff hijau/merah, atau kembalikan per file.</p>
+        </div>
+        <button id="btn-git-close" type="button" class="icon-btn" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="git-toolbar">
+        <div class="git-tabs" role="tablist">
+          <button type="button" class="git-tab" data-git-tab="diff" aria-selected="true"><i class="fa-solid fa-code-compare" aria-hidden="true"></i> Perubahan File <span id="git-modal-count">0</span></button>
+          <button type="button" class="git-tab" data-git-tab="memory" aria-selected="false"><i class="fa-solid fa-brain" aria-hidden="true"></i> Memori Proyek</button>
+        </div>
+        <button id="btn-git-refresh" type="button" class="mini-btn"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> Refresh</button>
+      </div>
+      <div id="git-panel-diff" class="git-panel">
+        <div id="git-file-list" class="git-file-list"></div>
+        <div class="git-diff-head">
+          <span id="git-diff-title">Pilih file untuk melihat diff</span>
+        </div>
+        <div id="git-diff-viewer" class="git-diff-viewer"></div>
+      </div>
+      <div id="git-panel-memory" class="git-panel" hidden>
+        <p class="ws-sub">Catatan bersama lintas divisi OpenClaw 2.0 (<code>.openclaw-memory.md</code>) yang otomatis dibaca oleh semua karyawan AI:</p>
+        <textarea id="git-memory-text" class="memory-box" rows="12" placeholder="Belum ada memori proyek bersama. Tim AI dapat menyimpannya otomatis via save_memory atau tulis langsung di sini..."></textarea>
+        <div class="git-mem-actions">
+          <button id="btn-mem-clear" type="button" class="mini-btn">Kosongkan</button>
+          <button id="btn-mem-save" type="button" class="ws-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Simpan Memori Proyek</button>
+        </div>
+      </div>
+      <p id="git-error" class="gate-error" hidden></p>
+    </div>
+  </div>
+
+  <div id="controls-modal" class="gate" hidden>
+    <div class="ws-card controls-card" role="dialog" aria-modal="true" aria-labelledby="controls-title">
+      <div class="ws-head">
+        <h2 id="controls-title"><i class="fa-solid fa-keyboard" aria-hidden="true"></i> Controls</h2>
+        <button id="btn-controls-close" type="button" class="icon-btn" title="Tutup"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+      <div class="ctrl-list">
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / panah</span><span>Jalan relatif terhadap arah kamera</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>Shift</kbd></span><span>Lari lebih cepat (saat Mode Jalan)</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>E</kbd> / <kbd>Enter</kbd></span><span>Sapa &amp; buka chat karyawan terdekat</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>F</kbd></span><span>Sholat, wudhu, duduk, ngopi, atau berdiri</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></span><span>Pilih lantai saat berada di area Lift</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>R</kbd></span><span>Reset kamera di belakang karakter Bos</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>Q</kbd> <kbd>Z</kbd></span><span>Putar kamera (saat chat tertutup)</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys">Mouse wheel / <kbd>+</kbd> <kbd>−</kbd></span><span>Zoom kamera</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys">Drag di layar</span><span>Putar kamera 360° (klik kanan / Shift: geser)</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>M</kbd></span><span>Buka / tutup daftar Karyawan</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>C</kbd></span><span>Buka chat cepat Komando PM</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>B</kbd></span><span>Buka / tutup papan To-Do &amp; Monitor Tugas</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>V</kbd></span><span>Musik ON / OFF</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>Q</kbd> / <kbd>Esc</kbd></span><span>Tutup percakapan atau modal yang terbuka</span></div>
+        <div class="ctrl-row"><span class="ctrl-keys"><kbd>?</kbd> / <kbd>H</kbd></span><span>Buka / tutup panduan Controls ini</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="gate" class="gate" hidden>
+    <form id="gate-form" class="gate-card">
+      <h2>Masukkan kode akses</h2>
+      <p>Kantor ini dibatasi supaya biaya API tetap terkontrol.</p>
+      <input id="gate-input" type="password" placeholder="Kode akses" autocomplete="current-password" />
+      <p id="gate-error" class="gate-error" hidden></p>
+      <button type="submit">Masuk</button>
+    </form>
+  </div>
+
+  <div id="loading" class="loading"><div class="spinner"></div><span>Menyiapkan kantor…</span></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
