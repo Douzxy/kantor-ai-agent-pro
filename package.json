@@ -1,0 +1,27 @@
+{
+  "name": "kantor-ai-agent-pro",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Douzxy IT - Kantor AI Agent Pro (OpenClaw 2.0): kantor isometrik 3D dengan 15 agent IT lintas 8 divisi, Mode Jalan Boss Avatar, dan tool coding lokal",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c yellow,cyan \"node --watch server/index.js\" \"vite\"",
+    "dev:web": "vite",
+    "dev:api": "node --watch server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "dotenv": "latest",
+    "express": "latest",
+    "three": "latest"
+  },
+  "devDependencies": {
+    "concurrently": "latest",
+    "vite": "latest"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
